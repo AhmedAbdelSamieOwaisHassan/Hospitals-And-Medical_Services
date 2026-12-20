@@ -1,0 +1,120 @@
+.appointment-section-two--standalone {
+    margin-top: 0;
+    padding: 72px 0;
+    background: #f4f8fc;
+}
+
+.appointment-section-two--standalone .inner-container {
+    max-width: 960px;
+    margin: 0 auto;
+    overflow: hidden;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 16px 45px rgba(27, 61, 93, .12);
+}
+
+.appointment-section-two--standalone .row {
+    margin-right: 0;
+    margin-left: 0;
+}
+
+.appointment-section-two--standalone .form-column {
+    float: none;
+    margin: 0 auto;
+    padding: 0;
+}
+
+.appointment-section-two--standalone .form-column .inner-column {
+    padding: 48px 58px;
+}
+
+.appointment-section-two--standalone .sec-title.centered {
+    margin-bottom: 32px;
+}
+
+.appointment-section-two--standalone .appointment-form {
+    direction: rtl;
+}
+
+.appointment-section-two--standalone .appointment-form .form-group {
+    margin-bottom: 20px;
+}
+
+.appointment-section-two--standalone .appointment-form .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #34475d;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.appointment-section-two--standalone .appointment-form .form-group label span {
+    color: #8a98a9;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.appointment-section-two--standalone .appointment-form .form-group input[type="text"],
+.appointment-section-two--standalone .appointment-form .form-group input[type="email"],
+.appointment-section-two--standalone .appointment-form .form-group input[type="tel"],
+.appointment-section-two--standalone .appointment-form .form-group select,
+.appointment-section-two--standalone .appointment-form .form-group textarea {
+    min-height: 52px;
+    padding: 14px 18px 14px 50px;
+    border: 1px solid #dfe7ef;
+    border-radius: 9px;
+    background-color: #fbfcfe;
+    color: #34475d;
+    font-family: inherit;
+    text-align: right;
+}
+
+.appointment-section-two--standalone .appointment-form .form-group input:focus,
+.appointment-section-two--standalone .appointment-form .form-group select:focus,
+.appointment-section-two--standalone .appointment-form .form-group textarea:focus {
+    border-color: #168acb;
+    box-shadow: 0 0 0 3px rgba(22, 138, 203, .1);
+    outline: 0;
+}
+
+.appointment-section-two--standalone .appointment-form .form-group input::placeholder,
+.appointment-section-two--standalone .appointment-form .form-group textarea::placeholder {
+    color: #9aa8b8;
+    opacity: 1;
+}
+
+.appointment-section-two--standalone .appointment-form .form-group select:disabled {
+    background-color: #f0f3f7;
+    cursor: not-allowed;
+}
+
+.appointment-section-two--standalone .appointment-form .form-group textarea {
+    min-height: 130px;
+    resize: vertical;
+}
+
+.appointment-section-two--standalone .appointment-form .form-group .icon {
+    top: 34px;
+    right: auto;
+    left: 12px;
+    color: #168acb;
+}
+
+.appointment-section-two--standalone .appointment-form button {
+    min-width: 190px;
+    margin-top: 4px;
+}
+
+@media (max-width: 767.98px) {
+    .appointment-section-two--standalone {
+        padding: 42px 0;
+    }
+
+    .appointment-section-two--standalone .form-column .inner-column {
+        padding: 34px 24px;
+    }
+
+    .appointment-section-two--standalone .sec-title.centered {
+        margin-bottom: 26px;
+    }
+}
