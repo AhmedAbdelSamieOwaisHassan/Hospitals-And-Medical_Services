@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Hash;
 
 class DoctorRepository implements DoctorRepositoryInterface
 {
-    verifyAndStoreImage الي اسمها  Fun لازمن استخدم دي علشان اقدر استدعي منها ال
+  
     use UploadTrait;
 
     public function index()
