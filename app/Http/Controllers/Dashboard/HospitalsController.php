@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 
 class HospitalsController extends Controller
 {
-    // Query Builder
+    // Query Builder......
     public function index()
     {
         $hospitals = Hospital::with(['translations', 'image'])
@@ -82,7 +82,7 @@ class HospitalsController extends Controller
 
             return redirect()
                 ->route('hospitals.index')
-                ->with('add', 'تم إضافة المستشفى بنجاح');
+                ->with('add', '.تم إضافة المستشفى بنجاح');
         } catch (\Throwable $e) {
             if ($storedPath) {
                 Storage::disk('upload_image')->delete($storedPath);

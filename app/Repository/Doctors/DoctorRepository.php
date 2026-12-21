@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Hash;
 
 class DoctorRepository implements DoctorRepositoryInterface
 {
+
     use UploadTrait;
 
     public function index()
