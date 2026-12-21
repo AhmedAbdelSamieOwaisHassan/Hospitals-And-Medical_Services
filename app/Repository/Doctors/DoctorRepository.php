@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Hash;
 
 class DoctorRepository implements DoctorRepositoryInterface
 {
-
+  
     use UploadTrait;
 
     public function index()
@@ -43,7 +43,6 @@ class DoctorRepository implements DoctorRepositoryInterface
 
         return view('Dashboard.Doctors.add', compact('sections', 'appointments'));
     }
-
     public function store($request)
     {
         DB::beginTransaction();
@@ -74,6 +73,7 @@ class DoctorRepository implements DoctorRepositoryInterface
             // $doctors->price = $validated['price'];
             $doctors->status = 1;
             $doctors->save();
+
 
             $doctors->name = $validated['name'];
             foreach (['ar', 'en'] as $locale) {
@@ -160,6 +160,7 @@ class DoctorRepository implements DoctorRepositoryInterface
         else {
             $delete_select_id = explode(',', $request->delete_select_id);
             foreach ($delete_select_id as $ids_doctors) {
+
                 $doctor = Doctor::findorfail($ids_doctors);
                 if ($doctor->image) {
                     $this->Delete_attachment('upload_image', 'doctors/'.$doctor->image->filename, $ids_doctors, $doctor->image->filename);
