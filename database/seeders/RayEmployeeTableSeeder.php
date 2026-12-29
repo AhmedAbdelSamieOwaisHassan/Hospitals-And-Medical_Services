@@ -24,7 +24,7 @@ class RayEmployeeTableSeeder extends Seeder
         ];
 
         foreach ($employees as $employeeData) {
-            $employee = new RayEmployee;
+            $employee = new RayEmployee();
             $employee->name = $employeeData['name'];
             $employee->email = $employeeData['email'];
             $employee->password = Hash::make($employeeData['password']);

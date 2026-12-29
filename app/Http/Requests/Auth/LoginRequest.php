@@ -27,6 +27,7 @@ class LoginRequest extends FormRequest
      */
     public function rules(): array
     {
+        // Validation
         return [
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],

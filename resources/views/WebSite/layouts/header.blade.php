@@ -78,13 +78,9 @@
                 </li>
                  <li><a href="{{ route('website.hospitals') }}">المستشفيات</a></li>
 
-                <li><a href="{{ route('website.doctors') }}">الأطباء</a></li>
-                <li class="dropdown"><a href="#">الاقسام</a>
-                    <ul>
-                        <li><a href="department.html">Department</a></li>
-                        <li><a href="department-detail.html">Department Detail</a></li>
-                    </ul>
-                </li>
+                <li>
+    <a href="{{ route('website.sections') }}">الأقسام</a>
+</li>
                 {{-- <li class="dropdown"><a href="#">المقالات</a>
                     <ul>
                         <li><a href="blog.html">Our Blog</a></li>

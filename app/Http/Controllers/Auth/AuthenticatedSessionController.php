@@ -25,6 +25,7 @@ class AuthenticatedSessionController extends Controller
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
+        // session لي ال generate بيعمل
         $request->session()->regenerate();
 
         return redirect()->route('dashboard.user');

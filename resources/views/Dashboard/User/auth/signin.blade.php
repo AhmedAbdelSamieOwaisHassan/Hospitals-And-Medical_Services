@@ -222,6 +222,7 @@
 
 
     <script>
+        // valوهتاخد ال ID هتعمل ال   sectionChooserفي ال change لما اعمل
         $('#sectionChooser').change(function(){
             var myID = $(this).val();
             $('.panel').each(function(){
