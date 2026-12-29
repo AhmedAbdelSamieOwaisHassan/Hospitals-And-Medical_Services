@@ -41,7 +41,8 @@ class AdminLoginRequest extends FormRequest
     public function authenticate(): void
     {
         $this->ensureIsNotRateLimited();
-
+        // هبقولو انا عندي  guardاسمو Admin Auth هيشيك من ال
+        // يعني هيشيك من جدول ال Admin
         if (!Auth::guard('admin')->attempt(
             $this->only('email', 'password'),
             $this->boolean('remember')

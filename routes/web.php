@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Website\DoctorController as WebsiteDoctorController;
 use App\Http\Controllers\Website\HospitalController as WebsiteHospitalController;
+use App\Http\Controllers\Website\SectionController;
 use App\Models\Doctor;
 use App\Models\Patient;
 use App\Models\Section;
@@ -54,6 +55,13 @@ Route::group([
     Route::get('/hospitals/{hospital}', [WebsiteHospitalController::class, 'show'])
         ->whereNumber('hospital')
         ->name('website.hospitals.show');
+    // Website Sections
+    Route::get('/medical-sections', [SectionController::class, 'index'])
+        ->name('website.sections');
+
+    Route::get('/medical-sections/{section}', [SectionController::class, 'show'])
+        ->whereNumber('section')
+        ->name('website.sections.show');
 });
 require __DIR__.'/Backend.php';
 require __DIR__.'/doctor.php';

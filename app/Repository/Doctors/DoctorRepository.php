@@ -13,12 +13,13 @@ use Illuminate\Support\Facades\Hash;
 
 class DoctorRepository implements DoctorRepositoryInterface
 {
-  
+    // verifyAndStoreImage الي اسمها  Fun لازمن استخدم دي علشان اقدر استدعي منها ال
     use UploadTrait;
 
     public function index()
     {
         // $doctors = Doctor->all();
+        // get علشان لو عايز ارجع البيانات كلها
         $doctors = Doctor::with(['section', 'image'])->get();
         // event(new MyEvent('hello world', auth('admin')->user()->name));
 
@@ -43,6 +44,8 @@ class DoctorRepository implements DoctorRepositoryInterface
 
         return view('Dashboard.Doctors.add', compact('sections', 'appointments'));
     }
+
+    // $request دة بياخد البيانات الي جيا
     public function store($request)
     {
         DB::beginTransaction();
@@ -74,7 +77,6 @@ class DoctorRepository implements DoctorRepositoryInterface
             $doctors->status = 1;
             $doctors->save();
 
-
             $doctors->name = $validated['name'];
             foreach (['ar', 'en'] as $locale) {
                 $translation = $doctors->translateOrNew($locale);
@@ -85,7 +87,11 @@ class DoctorRepository implements DoctorRepositoryInterface
             $doctors->save();
 
             // insert pivot tABLE
+            // ملحوظة مهمة: sync() لا يحذف سجلات المواعيد نفسها من جدول appointments، لكنه يحذف الربط فقط من جدول Pivot وهو appointment_doctor.
 
+            // يعني باختصار: السطر ده بيخلي الطبيب مرتبط بالضبط بالمواعيد الموجودة داخل $validated['appointments'].
+            // $validated['appointments']
+            // دي البيانات اللي تم التحقق منها باستخدام Validation.
             $doctors->doctorappointments()->sync($validated['appointments']);
 
             $this->verifyAndStoreImage($request, 'photo', 'doctors', 'upload_image', $doctors->id, 'App\Models\Doctor');
@@ -106,6 +112,7 @@ class DoctorRepository implements DoctorRepositoryInterface
         DB::beginTransaction();
 
         try {
+            // findorfail Id لاقاها بيرجعلي ال  DB من ال  Query هو بيجبلي ال
             $doctor = Doctor::findorfail($request->id);
 
             $doctor->email = $request->email;
@@ -160,7 +167,6 @@ class DoctorRepository implements DoctorRepositoryInterface
         else {
             $delete_select_id = explode(',', $request->delete_select_id);
             foreach ($delete_select_id as $ids_doctors) {
-
                 $doctor = Doctor::findorfail($ids_doctors);
                 if ($doctor->image) {
                     $this->Delete_attachment('upload_image', 'doctors/'.$doctor->image->filename, $ids_doctors, $doctor->image->filename);
