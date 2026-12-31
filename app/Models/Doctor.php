@@ -63,4 +63,9 @@ class Doctor extends Authenticatable
     {
         return $this->hasMany(DoctorWorkingHour::class);
     }
+
+    public function hospital(): BelongsTo
+    {
+        return $this->belongsTo(Hospital::class);
+    }
 }

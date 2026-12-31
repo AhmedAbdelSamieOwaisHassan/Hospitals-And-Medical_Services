@@ -10,11 +10,8 @@ class SectionController extends Controller
 {
     private $Section;
 
-    //     الي جواة كلها  Method لان انا بندة علي ال    SectionRepositoryInterface انا هنا بنده علي ال
     public function __construct(SectionRepositoryInterface $Section)
     {
-        //   هيا بتساوي المتغيير  $this->Section اول ماادنادي علي كلمة اسمها
-        // SectionRepositoryInterface هو هيفهم ان انا بنادي علي
         $this->Section = $Section;
     }
 
