@@ -11,7 +11,7 @@ interface SectionRepositoryInterface
     public function store($request);
 
     // Update Sections
-    public function update($request);
+    public function update($request, $id);
 
     // destroy Sections
     public function destroy($request);

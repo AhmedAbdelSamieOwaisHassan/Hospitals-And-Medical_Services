@@ -22,6 +22,7 @@ return new class extends Migration {
             // $table->timestamps();
             $table->id();
             $table->string('email')->unique();
+            // email_verified_at علشان يتاكد ان دة ايميلو صح ولا لا علشان يدخل عندي
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->foreignId('section_id')->references('id')->on('sections')->onDelete('cascade');
