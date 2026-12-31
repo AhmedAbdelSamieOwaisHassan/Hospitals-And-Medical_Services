@@ -16,7 +16,6 @@ class DoctorController extends Controller
 
     public function __construct(DoctorRepositoryInterface $Doctor)
     {
-
         $this->Doctor = $Doctor;
     }
 

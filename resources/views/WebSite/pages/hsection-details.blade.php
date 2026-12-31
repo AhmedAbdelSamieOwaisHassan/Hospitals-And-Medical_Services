@@ -6,7 +6,7 @@
     <div class="auto-container">
 
         <h1>
-            <span class="theme-dark theme-contrast p-3 rounded">
+            <span class="p-3 rounded theme-dark theme-contrast">
                 القسم:
             </span>
             {{ $section->name }}
@@ -16,7 +16,7 @@
             معلومات القسم الطبي والأطباء التابعون له.
         </div>
 
-        <ul class="bread-crumb clearfix">
+        <ul class="clearfix bread-crumb">
             <li>
                 <a href="{{ route('website.home') }}">
                     <i class="fas fa-home"></i> الصفحة الرئيسية
@@ -34,12 +34,10 @@
 </section>
 
 @php
-    $imageFilename = $section->image
-        ? basename($section->image->filename)
-        : null;
-
-    $imagePath = $imageFilename
-        ? public_path('Dashboard/img/sections/' . $imageFilename)
+    $imageUrl = $section->image?->filename
+        ? Storage::disk('upload_image')->url(
+            'section/' . $section->image->filename
+        )
         : null;
 @endphp
 
@@ -56,32 +54,32 @@
         <div class="row">
 
             {{-- صورة القسم والمستشفى --}}
-            <div class="col-lg-4 col-md-5 mb-4">
+            <div class="mb-4 col-lg-4 col-md-5">
 
-                <div class="card shadow-sm border-0">
-
-                    @if($imagePath && is_file($imagePath))
-                        <img
-                            src="{{ asset('Dashboard/img/sections/' . rawurlencode($imageFilename)) }}"
-                            class="card-img-top img-fluid"
-                            alt="{{ $section->name }}">
-                    @else
-                        <img
-                            src="{{ asset('Dashboard/img/section_default.png') }}"
-                            class="card-img-top img-fluid p-4"
-                            alt="{{ $section->name }}">
-                    @endif
+                <div class="border-0 shadow-sm card">
+@if($imageUrl)
+    <img
+        src="{{ $imageUrl }}"
+        class="card-img-top img-fluid"
+        alt="{{ $section->name }}"
+        style="max-height: 350px; object-fit: cover;">
+@else
+    <img
+        src="{{ asset('Dashboard/img/section_default.png') }}"
+        class="p-4 card-img-top img-fluid"
+        alt="{{ $section->name }}">
+@endif
 
                     <div class="card-body">
 
-                        <h5 class="card-title mb-3">
+                        <h5 class="mb-3 card-title">
                             بيانات القسم
                         </h5>
 
                         <hr>
 
                         <p class="mb-0">
-                            <i class="fa fa-hospital text-primary ml-2"></i>
+                            <i class="ml-2 fa fa-hospital text-primary"></i>
                             <strong>المستشفى:</strong>
 
                             @if($section->hospital)
@@ -100,17 +98,17 @@
             {{-- تفاصيل القسم --}}
             <div class="col-lg-8 col-md-7">
 
-                <div class="card shadow-sm border-0 mb-4">
+                <div class="mb-4 border-0 shadow-sm card">
 
-                    <div class="card-body p-4">
+                    <div class="p-4 card-body">
 
-                        <h2 class="font-weight-bold mb-3">
+                        <h2 class="mb-3 font-weight-bold">
                             {{ $section->name }}
                         </h2>
 
                         <hr>
 
-                        <h5 class="font-weight-bold text-dark mb-3">
+                        <h5 class="mb-3 font-weight-bold text-dark">
                             <i class="fa fa-info-circle text-primary"></i>
                             نبذة عن القسم
                         </h5>
@@ -122,7 +120,7 @@
                         <hr>
 
                         {{-- أطباء القسم --}}
-                        <h5 class="font-weight-bold text-dark mb-3">
+                        <h5 class="mb-3 font-weight-bold text-dark">
                             <i class="fa fa-user-md text-primary"></i>
                             الأطباء التابعون للقسم
                         </h5>
@@ -131,16 +129,16 @@
 
                             @forelse($section->doctors as $doctor)
 
-                                <div class="col-md-6 mb-3">
+                                <div class="mb-3 col-md-6">
 
-                                    <div class="border rounded p-3 h-100">
+                                    <div class="p-3 border rounded h-100">
 
                                         <h6 class="font-weight-bold">
                                             {{ $doctor->name }}
                                         </h6>
 
                                         @if($doctor->bio)
-                                            <p class="text-muted mb-0">
+                                            <p class="mb-0 text-muted">
                                                 {{ \Illuminate\Support\Str::limit($doctor->bio, 100) }}
                                             </p>
                                         @endif

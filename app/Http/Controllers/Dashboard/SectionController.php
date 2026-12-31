@@ -63,14 +63,20 @@ class SectionController extends Controller
      */
     public function update(StoreSectionRequest $request, string $id)
     {
-        return $this->Section->update($request);
+        return $this->Section->update($request, $id);
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(StoreSectionRequest $request)
+    // public function destroy(StoreSectionRequest $request)
+    // {
+    //     return $this->Section->destroy($request);
+    // }
+    public function destroy(string $id)
     {
-        return $this->Section->destroy($request);
+        return $this->Section->destroy(
+            (object) ['id' => $id]
+        );
     }
 }

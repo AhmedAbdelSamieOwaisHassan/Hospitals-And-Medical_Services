@@ -32,6 +32,7 @@ class Doctor extends Authenticatable
 
     public function image(): MorphOne
     {
+        // imageable  class in image Models
         return $this->morphOne(Image::class, 'imageable');
     }
 

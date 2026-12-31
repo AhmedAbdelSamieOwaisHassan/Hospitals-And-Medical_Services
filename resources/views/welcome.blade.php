@@ -21,7 +21,7 @@
                                     </div>
                                     <div class="btn-box">
                                         <a href="contact.html" class="theme-btn appointment-btn"><span class="txt">المواعيد</span></a>
-                                        <a href="services.html" class="theme-btn services-btn">الخدمات</a>
+                                        <a href="{{ route('website.services') }}" class="theme-btn services-btn">الخدمات</a>
                                     </div>
                                 </div>
                             </div>
@@ -399,7 +399,7 @@
                         </div>
                     </div>
                 @empty
-                    <div class="col-12 text-center">
+                    <div class="text-center col-12">
                         <p>لا يوجد أطباء متاحون حاليًا.</p>
                     </div>
                 @endforelse

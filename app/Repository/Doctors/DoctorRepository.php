@@ -37,10 +37,13 @@ class DoctorRepository implements DoctorRepositoryInterface
     {
         $sections = Section::all();
 
+        // $appointments = Appointment::whereNotNull('appointment')
+        //     ->where('appointment', '>=', now())
+        //     ->orderBy('appointment')
+        //     ->get();
         $appointments = Appointment::whereNotNull('appointment')
-            ->where('appointment', '>=', now())
-            ->orderBy('appointment')
-            ->get();
+    ->orderBy('appointment')
+    ->get();
 
         return view('Dashboard.Doctors.add', compact('sections', 'appointments'));
     }
@@ -184,12 +187,29 @@ class DoctorRepository implements DoctorRepositoryInterface
         // $sections = Section::all();
         // $appointments = Appointment::all();
         // $doctor = Doctor::findorfail($id);
+        //     $appointments = Appointment::whereNotNull('appointment')
+        // ->where('appointment', '>=', now())
+        // ->orderBy('appointment')
+        // ->get();
+
+        //     return view('Dashboard.Doctors.edit', compact('sections', 'appointments', 'doctor'));
+        $doctor = Doctor::findOrFail($id);
+
+        $sections = Section::with('translations')->get();
+
+        // $appointments = Appointment::whereNotNull('appointment')
+        //     ->where('appointment', '>=', now())
+        //     ->orderBy('appointment')
+        //     ->get();
         $appointments = Appointment::whereNotNull('appointment')
-    ->where('appointment', '>=', now())
     ->orderBy('appointment')
     ->get();
 
-        return view('Dashboard.Doctors.edit', compact('sections', 'appointments', 'doctor'));
+        return view('Dashboard.Doctors.edit', compact(
+            'sections',
+            'appointments',
+            'doctor'
+        ));
     }
 
     public function update_password($request)

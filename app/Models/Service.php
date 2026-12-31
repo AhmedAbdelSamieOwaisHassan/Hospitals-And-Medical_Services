@@ -12,5 +12,6 @@ class Service extends Model
     use HasFactory;
     protected $table = 'Services';
     public $translatedAttributes = ['name'];
+    public bool $useTranslationFallback = true;
     public $fillable = ['price', 'description', 'status'];
 }

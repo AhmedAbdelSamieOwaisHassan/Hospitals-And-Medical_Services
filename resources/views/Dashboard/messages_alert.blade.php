@@ -8,38 +8,44 @@
         </ul>
     </div>
 @endif
-    @if (session()->has('add'))
-        <script>
-            window.onload = function() {
-                notif({
-                    msg: "{{ trans('Dashboard/messages.add') }}",
-                    type: "success"
-                });
-            }
 
-        </script>
-    @endif
+@if (session()->has('error'))
+    <div class="alert alert-danger">
+        {{ session('error') }}
+    </div>
+@endif
 
-    @if (session()->has('edit'))
-        <script>
-            window.onload = function() {
-                notif({
-                    msg: "{{ trans('Dashboard/messages.edit') }}",
-                    type: "success"
-                });
-            }
+@if (session()->has('add'))
+    <script>
+        window.onload = function() {
+            notif({
+                msg: "{{ trans('Dashboard/messages.add') }}",
+                type: "success"
+            });
+        }
+    </script>
+@endif
 
-        </script>
-    @endif
+@if (session()->has('edit'))
+    <script>
+        window.onload = function() {
+            notif({
+                msg: "{{ trans('Dashboard/messages.edit') }}",
+                type: "success"
+            });
+        }
+    </script>
+@endif
 
-    @if (session()->has('delete'))
-        <script>
-            window.onload = function() {
-                notif({
-                    msg: "{{ trans('Dashboard/messages.delete') }}",
-                    type: "success"
-                });
-            }
-
-        </script>
-    @endif
+@if (session()->has('delete'))
+    <script>
+        window.onload = function() {
+            // notif الي موجودة داخل ال ?Dashboard
+            // فاانا لازمن اضمم  ال CSS & JS معايا 
+            notif({
+                msg: "{{ trans('Dashboard/messages.delete') }}",
+                type: "success"
+            });
+        }
+    </script>
+@endif
