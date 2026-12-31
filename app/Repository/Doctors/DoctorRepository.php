@@ -13,13 +13,11 @@ use Illuminate\Support\Facades\Hash;
 
 class DoctorRepository implements DoctorRepositoryInterface
 {
-    // verifyAndStoreImage الي اسمها  Fun لازمن استخدم دي علشان اقدر استدعي منها ال
     use UploadTrait;
 
     public function index()
     {
         // $doctors = Doctor->all();
-        // get علشان لو عايز ارجع البيانات كلها
         $doctors = Doctor::with(['section', 'image'])->get();
         // event(new MyEvent('hello world', auth('admin')->user()->name));
 
@@ -37,18 +35,14 @@ class DoctorRepository implements DoctorRepositoryInterface
     {
         $sections = Section::all();
 
-        // $appointments = Appointment::whereNotNull('appointment')
-        //     ->where('appointment', '>=', now())
-        //     ->orderBy('appointment')
-        //     ->get();
         $appointments = Appointment::whereNotNull('appointment')
-    ->orderBy('appointment')
-    ->get();
+            ->where('appointment', '>=', now())
+            ->orderBy('appointment')
+            ->get();
 
         return view('Dashboard.Doctors.add', compact('sections', 'appointments'));
     }
 
-    // $request دة بياخد البيانات الي جيا
     public function store($request)
     {
         DB::beginTransaction();
@@ -89,12 +83,6 @@ class DoctorRepository implements DoctorRepositoryInterface
             }
             $doctors->save();
 
-            // insert pivot tABLE
-            // ملحوظة مهمة: sync() لا يحذف سجلات المواعيد نفسها من جدول appointments، لكنه يحذف الربط فقط من جدول Pivot وهو appointment_doctor.
-
-            // يعني باختصار: السطر ده بيخلي الطبيب مرتبط بالضبط بالمواعيد الموجودة داخل $validated['appointments'].
-            // $validated['appointments']
-            // دي البيانات اللي تم التحقق منها باستخدام Validation.
             $doctors->doctorappointments()->sync($validated['appointments']);
 
             $this->verifyAndStoreImage($request, 'photo', 'doctors', 'upload_image', $doctors->id, 'App\Models\Doctor');
@@ -115,7 +103,6 @@ class DoctorRepository implements DoctorRepositoryInterface
         DB::beginTransaction();
 
         try {
-            // findorfail Id لاقاها بيرجعلي ال  DB من ال  Query هو بيجبلي ال
             $doctor = Doctor::findorfail($request->id);
 
             $doctor->email = $request->email;
@@ -134,14 +121,17 @@ class DoctorRepository implements DoctorRepositoryInterface
             $doctor->save();
 
             $doctor->doctorappointments()->sync($request->appointments);
+
             if ($request->has('photo')) {
-                // Delete old photo
                 if ($doctor->image) {
                     $old_img = $doctor->image->filename;
+
                     $this->Delete_attachment('upload_image', 'doctors/'.$old_img, $request->id);
                 }
+
                 $this->verifyAndStoreImage($request, 'photo', 'doctors', 'upload_image', $request->id, 'App\Models\Doctor');
             }
+
             DB::commit();
             session()->flash('edit');
 
@@ -168,13 +158,16 @@ class DoctorRepository implements DoctorRepositoryInterface
         // ---------------------------------------------------------------
 
         else {
+            // delete selector doctor
             $delete_select_id = explode(',', $request->delete_select_id);
             foreach ($delete_select_id as $ids_doctors) {
                 $doctor = Doctor::findorfail($ids_doctors);
+
                 if ($doctor->image) {
                     $this->Delete_attachment('upload_image', 'doctors/'.$doctor->image->filename, $ids_doctors, $doctor->image->filename);
                 }
             }
+
             Doctor::destroy($delete_select_id);
             session()->flash('delete');
 
@@ -185,31 +178,13 @@ class DoctorRepository implements DoctorRepositoryInterface
     public function edit($id)
     {
         // $sections = Section::all();
-        // $appointments = Appointment::all();
-        // $doctor = Doctor::findorfail($id);
-        //     $appointments = Appointment::whereNotNull('appointment')
-        // ->where('appointment', '>=', now())
-        // ->orderBy('appointment')
-        // ->get();
 
-        //     return view('Dashboard.Doctors.edit', compact('sections', 'appointments', 'doctor'));
-        $doctor = Doctor::findOrFail($id);
-
-        $sections = Section::with('translations')->get();
-
-        // $appointments = Appointment::whereNotNull('appointment')
-        //     ->where('appointment', '>=', now())
-        //     ->orderBy('appointment')
-        //     ->get();
         $appointments = Appointment::whereNotNull('appointment')
+    ->where('appointment', '>=', now())
     ->orderBy('appointment')
     ->get();
 
-        return view('Dashboard.Doctors.edit', compact(
-            'sections',
-            'appointments',
-            'doctor'
-        ));
+        return view('Dashboard.Doctors.edit', compact('sections', 'appointments', 'doctor'));
     }
 
     public function update_password($request)

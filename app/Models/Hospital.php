@@ -36,4 +36,9 @@ class Hospital extends Model
     {
         return $this->hasMany(Section::class);
     }
+
+    public function doctors(): HasMany
+    {
+        return $this->hasMany(Doctor::class);
+    }
 }

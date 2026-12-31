@@ -4,11 +4,9 @@ namespace App\Support;
 
 use App\Models\Appointment;
 use App\Models\Doctor;
-use App\Models\DoctorWorkingHour;
 use App\Models\Hospital;
 use App\Models\Section;
 use Carbon\Carbon;
-use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 
@@ -49,7 +47,7 @@ class BookingOptions
 
     public static function activeHospitalGovernorates(): array
     {
-        if (! Schema::hasTable('hospitals') || ! Schema::hasColumn('hospitals', 'governorate')) {
+        if (!Schema::hasTable('hospitals') || !Schema::hasColumn('hospitals', 'governorate')) {
             return [];
         }
 
@@ -96,18 +94,18 @@ class BookingOptions
 
     public static function formatTime(?string $time): string
     {
-        if (! $time) {
+        if (!$time) {
             return 'غير محدد';
         }
 
-        $slots = self::timeSlots();
+        $time = substr($time, 0, 5);
 
-        return $slots[$time] ?? $time;
+        return self::timeSlots()[$time] ?? $time;
     }
 
     public static function activeHospitals(): Collection
     {
-        if (! Schema::hasTable('hospitals')) {
+        if (!Schema::hasTable('hospitals')) {
             return collect();
         }
 
@@ -119,11 +117,11 @@ class BookingOptions
 
     public static function hospitalsForGovernorate(?string $governorate): Collection
     {
-        if (! $governorate || ! Schema::hasTable('hospitals')) {
+        if (!$governorate || !Schema::hasTable('hospitals')) {
             return collect();
         }
 
-        if (! Schema::hasColumn('hospitals', 'governorate')) {
+        if (!Schema::hasColumn('hospitals', 'governorate')) {
             return collect();
         }
 
@@ -136,7 +134,7 @@ class BookingOptions
 
     public static function sectionsForHospital(?int $hospitalId): Collection
     {
-        if (! $hospitalId || ! Schema::hasColumn('sections', 'hospital_id')) {
+        if (!$hospitalId || !Schema::hasColumn('sections', 'hospital_id')) {
             return collect();
         }
 
@@ -147,7 +145,7 @@ class BookingOptions
 
     public static function doctorsForSelection(?int $hospitalId, ?int $sectionId): Collection
     {
-        if (! $hospitalId || ! $sectionId || ! Schema::hasColumn('doctors', 'hospital_id')) {
+        if (!$hospitalId || !$sectionId || !Schema::hasColumn('doctors', 'hospital_id')) {
             return collect();
         }
 
@@ -160,25 +158,15 @@ class BookingOptions
 
     public static function availableDatesForDoctor(Doctor $doctor, int $days = 14): array
     {
-        if (! Schema::hasTable('doctor_working_hours')) {
-            return [];
-        }
-
-        $workingHours = $doctor->doctorWorkingHours()
-            ->where('is_active', true)
-            ->get();
-
-        if ($workingHours->isEmpty()) {
-            return [];
-        }
-
         $dates = [];
         $today = Carbon::today();
-        for ($offset = 0; $offset < $days; $offset++) {
+
+        for ($offset = 0; $offset < $days; ++$offset) {
             $date = $today->copy()->addDays($offset);
-            if ($workingHours->contains(
-                static fn (DoctorWorkingHour $hour) => self::dayMatches($hour->day_of_week, $date)
-            )) {
+
+            $slots = self::availableTimeSlots($doctor, $date->toDateString());
+
+            if (!empty($slots['available'])) {
                 $dates[] = $date->toDateString();
             }
         }
@@ -189,75 +177,51 @@ class BookingOptions
     public static function availableTimeSlots(Doctor $doctor, string $date): array
     {
         $dateValue = Carbon::parse($date);
-        $hours = self::workingHoursForDate($doctor, $dateValue);
-        if ($hours->isEmpty()) {
-            return ['available' => [], 'booked' => []];
-        }
 
         $appointmentsQuery = Appointment::query()
             ->where('doctor_id', $doctor->id)
             ->whereDate('appointment_patient', $dateValue->toDateString())
             ->whereIn('type', ['غير مؤكد', 'مؤكد']);
+
         $bookedTimes = (clone $appointmentsQuery)
             ->whereNotNull('appointment_time')
             ->pluck('appointment_time')
+            ->map(fn ($time) => substr((string) $time, 0, 5))
             ->all();
-        $bookedTimes = array_map(static fn ($time) => substr((string) $time, 0, 5), $bookedTimes);
 
-        if ((int) $doctor->number_of_statements > 0
-            && (clone $appointmentsQuery)
-                ->count() >= (int) $doctor->number_of_statements) {
-            return ['available' => [], 'booked' => []];
+        if (
+            (int) $doctor->number_of_statements > 0
+            && (clone $appointmentsQuery)->count() >= (int) $doctor->number_of_statements
+        ) {
+            return [
+                'available' => [],
+                'booked' => [],
+            ];
         }
 
-        $slots = [];
+        $available = [];
+        $booked = [];
+
         foreach (self::timeSlots() as $time => $label) {
             $slotStart = Carbon::createFromFormat('H:i', $time);
-            $slotEnd = $slotStart->copy()->addMinutes(30);
 
-            if ($dateValue->isToday() && $slotStart->lessThanOrEqualTo(Carbon::now())) {
+            if (
+                $dateValue->isToday()
+                && $slotStart->lessThanOrEqualTo(Carbon::now())
+            ) {
                 continue;
             }
 
-            foreach ($hours as $hour) {
-                $start = Carbon::parse($hour->start_time);
-                $end = Carbon::parse($hour->end_time);
-                if (! $slotStart->lessThan($start) && ! $slotEnd->greaterThan($end)) {
-                    if (in_array($time, $bookedTimes, true)) {
-                        $slots['booked'][$time] = $label;
-                    } else {
-                        $slots['available'][$time] = $label;
-                    }
-                    break;
-                }
+            if (in_array($time, $bookedTimes, true)) {
+                $booked[$time] = $label;
+            } else {
+                $available[$time] = $label;
             }
         }
 
         return [
-            'available' => $slots['available'] ?? [],
-            'booked' => $slots['booked'] ?? [],
+            'available' => $available,
+            'booked' => $booked,
         ];
-    }
-
-    private static function workingHoursForDate(Doctor $doctor, CarbonInterface $date): Collection
-    {
-        if (! Schema::hasTable('doctor_working_hours')) {
-            return collect();
-        }
-
-        return $doctor->doctorWorkingHours()
-            ->where('is_active', true)
-            ->get()
-            ->filter(static fn (DoctorWorkingHour $hour) => self::dayMatches($hour->day_of_week, $date))
-            ->values();
-    }
-
-    private static function dayMatches(string $scheduledDay, CarbonInterface $date): bool
-    {
-        return in_array(strtolower(trim($scheduledDay)), [
-            strtolower($date->format('l')),
-            strtolower($date->format('D')),
-            (string) $date->dayOfWeek,
-        ], true);
     }
 }

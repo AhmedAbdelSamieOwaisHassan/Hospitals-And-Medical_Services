@@ -196,7 +196,16 @@ class HospitalsController extends Controller
                 $hospital->image()->delete();
                 $hospital->delete();
             });
-
+            if (
+                DB::table('doctors')->where('hospital_id', $hospital->id)->exists()
+                || DB::table('sections')->where('hospital_id', $hospital->id)->exists()
+            ) {
+                return redirect()
+                    ->back()
+                    ->withErrors([
+                        'error' => 'لا يمكن حذف المستشفى لأنها مرتبطة بأطباء أو أقسام. يجب مراجعة الارتباطات أولاً.',
+                    ]);
+            }
             if ($hospital->image) {
                 Storage::disk('upload_image')->delete(
                     'hospitals/'.$hospital->image->filename

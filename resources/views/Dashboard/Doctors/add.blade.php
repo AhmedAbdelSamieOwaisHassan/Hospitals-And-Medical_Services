@@ -22,8 +22,8 @@
     <div class="breadcrumb-header justify-content-between">
         <div class="my-auto">
             <div class="d-flex">
-                <h4 class="content-title mb-0 my-auto"> {{trans('main-sidebar_trans.doctors')}}</h4><span
-                    class="text-muted mt-1 tx-13 mr-2 mb-0">/
+                <h4 class="my-auto mb-0 content-title"> {{trans('main-sidebar_trans.doctors')}}</h4><span
+                    class="mt-1 mb-0 mr-2 text-muted tx-13">/
                {{trans('doctors.add_doctor')}}</span>
             </div>
         </div>
@@ -42,7 +42,7 @@
                     {{-- enctype="multipart/form-data" علشان اعرفو ان فية عندي مرفقات هتترفع معايا  --}}
                     <form action="{{ route('Doctors.store') }}" method="post" autocomplete="off" enctype="multipart/form-data">
                         {{ csrf_field() }}
-                        <div class="pd-30 pd-sm-40 bg-gray-200">
+                        <div class="bg-gray-200 pd-30 pd-sm-40">
 
                             <div class="row row-xs align-items-center mg-b-20">
                                 <div class="col-md-1">
@@ -131,7 +131,7 @@
                             </div>
 
 
-                            <div class="row row-xs align-items-center mg-b-20">
+                            {{-- <div class="row row-xs align-items-center mg-b-20">
                                 <div class="col-md-1">
                                     <label for="exampleInputEmail1">
                                         {{trans('doctors.section')}}</label>
@@ -140,13 +140,54 @@
                                 <div class="col-md-11 mg-t-5 mg-md-t-0">
                                     <select name="section_id" class="form-control SlectBox">
                                         <option value="" selected disabled>{{ trans('Doctors.choose_section') }}</option>
-                                        @foreach($sections as $section)
+                                        foreach($sections as $section)
                                             <option value="{{$section->id}}">{{$section->name}}</option>
-                                        @endforeach
+                                        endforeach
                                     </select>
                                 </div>
 
-                            </div>
+                            </div> --}}
+                            {{-- اختيار المستشفى --}}
+<div class="row row-xs align-items-center mg-b-20">
+    <div class="col-md-1">
+        <label for="hospital_id">المستشفى</label>
+    </div>
+
+    <div class="col-md-11 mg-t-5 mg-md-t-0">
+        <select name="hospital_id" id="hospital_id" class="form-control" required>
+            <option value="">-- اختر المستشفى --</option>
+
+            @foreach($hospitals as $hospital)
+                <option value="{{ $hospital->id }}"
+                    {{ old('hospital_id') == $hospital->id ? 'selected' : '' }}>
+                    {{ $hospital->name }}
+                </option>
+            @endforeach
+        </select>
+    </div>
+</div>
+
+{{-- اختيار القسم --}}
+<div class="row row-xs align-items-center mg-b-20">
+    <div class="col-md-1">
+        <label for="section_id">{{ trans('doctors.section') }}</label>
+    </div>
+
+    <div class="col-md-11 mg-t-5 mg-md-t-0">
+        <select name="section_id" id="section_id" class="form-control" required>
+            <option value="">-- اختر المستشفى أولاً --</option>
+
+            @foreach($sections as $section)
+                <option
+                    value="{{ $section->id }}"
+                    data-hospital-id="{{ $section->hospital_id }}"
+                    {{ old('section_id') == $section->id ? 'selected' : '' }}>
+                    {{ $section->name }}
+                </option>
+            @endforeach
+        </select>
+    </div>
+</div>
 
                             <div class="row row-xs align-items-center mg-b-20">
                                 <div class="col-md-1">
@@ -249,6 +290,46 @@
     <script src="{{URL::asset('Dashboard/plugins/pickerjs/picker.min.js')}}"></script>
     <!-- Internal form-elements js -->
     <script src="{{URL::asset('Dashboard/js/form-elements.js')}}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const hospitalSelect = document.getElementById('hospital_id');
+    const sectionSelect = document.getElementById('section_id');
 
+    function filterSections() {
+        const hospitalId = hospitalSelect.value;
+        const oldSectionId = sectionSelect.value;
+
+        let selectedSectionExists = false;
+
+        Array.from(sectionSelect.options).forEach(function (option, index) {
+            if (index === 0) {
+                option.hidden = false;
+                return;
+            }
+
+            const matches = option.dataset.hospitalId === hospitalId;
+
+            option.hidden = !matches;
+            option.disabled = !matches;
+
+            if (matches && option.value === oldSectionId) {
+                selectedSectionExists = true;
+            }
+        });
+
+        if (!selectedSectionExists) {
+            sectionSelect.value = '';
+        }
+
+        sectionSelect.options[0].text = hospitalId
+            ? '-- اختر القسم --'
+            : '-- اختر المستشفى أولاً --';
+    }
+
+    hospitalSelect.addEventListener('change', filterSections);
+
+    filterSections();
+});
+</script>
 
 @endsection
